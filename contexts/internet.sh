@@ -2,7 +2,8 @@
 # Context official repos (github, maven and node) on internet without proxy
 
 GITHUB_URL="https://github.com"
-DOCKER_REGISTRY="https://registry-1.docker.io"
+DOCKER_REGISTRY_DOMAIN="registry-1.docker.io"
+DOCKER_REGISTRY="https://$DOCKER_REGISTRY_DOMAIN"
 DOCKER_REGISTRY_LOGIN=""
 DOCKER_REGISTRY_PASSWORD=""
 # Force docker basic authentication
@@ -50,4 +51,8 @@ maven_settings() {
     $proxy_conf
 </settings>
 EOF
+}
+
+docker_login() {
+    echo "[DEV BENCH] no docker login required for $DOCKER_REGISTRY_DOMAIN"
 }

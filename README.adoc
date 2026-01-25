@@ -1,31 +1,196 @@
 = Dev Bench
 :keywords: dev benchmark
+:toc:
+:toc-placement!:
 
-A developer benchmark to evaluate performance for maven, npm and more.
+A developer environment benchmarking framework to evaluate and compare performance across different development environments.
 
-== Quick start
+toc::[]
 
-Clone this project then
+== Features
+
+* *Standardized benchmarks* for common development tasks (builds, downloads, I/O operations)
+* *Cross-platform support*: Linux, macOS, Windows (Cygwin/MinGW)
+* *Comprehensive metrics*: CPU, memory, OS, architecture, container detection, battery status
+* *Time-series tracking*: Monitor performance evolution over time
+* *Environment comparison*: Compare home vs. work computers, different configurations
+* *Non-invasive*: No modification to existing developer configuration
+* *Proxy support*: Works behind corporate proxies
+* *JSON output*: Easy integration with analysis tools
+
+== Quick Start
+
+Clone this project:
 ----
-# look for options
+git clone https://github.com/frichard35/dev-bench.git
+cd dev-bench
+----
+
+List available benchmarks:
+----
 ./db.sh --help
-
-# Run a benchmark
-./db.sh <benchmark>
 ----
 
+Run a benchmark (requires a context):
+----
+./db.sh spring -c internet
+----
 
-== Details
+View results:
+----
+cat results.log | tail -1 | jq .
+----
 
-- Evaluate developer environment over time.
-- Compare developer environments.
-- Compare home computer with work computer.
-- Global metrics collection to allow comparison on:
-* cpu / memory
-* OS (Linux, MacOS, Windows)
-* Architecture
-* Containerization
-* Java / Maven / Node / Npm versions
-* Battery usage
-- No impact on developer existing configuration.
+== Available Benchmarks
 
+[cols="1,3,2"]
+|===
+|Benchmark |Description |Measures
+
+|`spring-1`
+|Spring Boot Maven build (petclinic-rest)
+|Local Maven build performance
+
+|`angular-1`
+|Angular npm build (petclinic-angular)
+|Local npm build performance
+
+|`network-1`
+|Maven dependency download
+|Network download speed for Maven dependencies
+
+|`netlarge-1`
+|Large Docker layer download (~1GB)
+|Large file download performance
+
+|`disk-1`
+|Disk I/O operations (create, tar, extract)
+|Disk read/write performance
+
+|`docker-1`
+|Keycloak container startup time
+|Docker container startup performance
+
+|`fake-0`
+|Simple test benchmark (1s sleep)
+|Framework testing
+|===
+
+== Usage Examples
+
+=== Basic Benchmark
+
+Run a single benchmark:
+----
+./db.sh spring -c internet
+----
+
+=== Multiple Iterations
+
+Run 5 iterations with 10 seconds wait between each:
+----
+./db.sh network -c internet -i 5 -w 10
+----
+
+=== Force Preparation
+
+Force re-preparation of benchmark environment:
+----
+./db.sh angular -c internet -p
+----
+
+=== Publish Results
+
+Publish results with metadata:
+----
+./db.sh --publish -c internet \
+  --contributor "John Doe" \
+  --run-env "MacBook Pro M1 2021"
+----
+
+== Contexts
+
+Contexts define environment configurations (proxies, credentials, repository URLs).
+
+Available contexts:
+
+* `internet` - Official repositories (GitHub, Docker Hub, Maven Central, npm)
+
+=== Using Proxies
+
+Set environment variables before running benchmarks:
+----
+export DB_PROXY_HOST='proxy.example.com'
+export DB_PROXY_PORT='8080'
+./db.sh network -c internet
+----
+
+=== Docker Registry Authentication
+
+For private registries, configure credentials in the context or via environment:
+----
+export DOCKER_REGISTRY_LOGIN='username'
+export DOCKER_REGISTRY_PASSWORD='password'
+./db.sh docker -c internet
+----
+
+== Results
+
+Results are stored in `results.log` as JSON (one object per line).
+
+Example result:
+[source,json]
+----
+{
+  "datetime": "2026-01-25T14:30:45.123Z",
+  "benchmark": "spring-1",
+  "result": "15.234",
+  "os": "Darwin",
+  "cpu_model": "Apple M1",
+  "cpu_count": "8",
+  "memory": "16 GB",
+  "java_version": "17.0.5",
+  "maven_version": "3.9.5",
+  "context": "internet"
+}
+----
+
+== System Requirements
+
+* Bash shell
+* `curl` for downloads
+* `jq` (optional, for viewing results)
+* `docker` (for docker benchmark)
+* `maven` (for Java benchmarks)
+* `node` and `npm` (for JavaScript benchmarks)
+* `timeout` command (GNU coreutils)
+
+== Platform Support
+
+* *Linux*: Full support (native and containerized)
+* *macOS*: Full support (including battery metrics)
+* *Windows*: Supported via Cygwin or MinGW
+
+== Architecture
+
+Dev Bench uses a modular, plugin-based architecture:
+
+* *Core framework* (`db.sh`): Orchestrates benchmark execution, metrics collection
+* *Benchmarks* (`benchmarks/bench-*.sh`): Individual performance tests
+* *Contexts* (`contexts/*.sh`): Environment configurations
+
+See link:CLAUDE.md[CLAUDE.md] for detailed development documentation.
+
+== Contributing
+
+To add a new benchmark:
+
+1. Create `benchmarks/bench-<name>-1.sh`
+2. Implement required functions: `prepare_benchmark()`, `run_benchmark()`
+3. Add metrics with `collect_metrics_benchmark()`
+
+Benchmarks are versioned and immutable - to modify, create a new version.
+
+== License
+
+See repository for license information.
